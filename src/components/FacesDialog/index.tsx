@@ -26,6 +26,7 @@ import {
 import { GithubPicker } from "react-color";
 import tinycolor from "tinycolor2";
 import getFace from "./getFace";
+import FacesPreview from "./FacesPreview";
 
 function FacesDialog({
   open,
@@ -346,6 +347,7 @@ function FacesDialog({
   const [glueBrush, setGlueBrush] = useState<boolean>(false);
   const [displayColorPicker, setDisplayColorPicker] = useState<boolean>(false);
   const [brushColor, setBrushColor] = useState<number>(0);
+  const [previewVersion, setPreviewVersion] = useState<number>(0);
   const layerInputRef = useRef<HTMLInputElement>(null);
   return (
     <Dialog
@@ -358,6 +360,14 @@ function FacesDialog({
         <DialogHeader>
           <DialogTitle>{"Block Faces"}</DialogTitle>
         </DialogHeader>
+        <FacesPreview
+          faces={chunk?.faces}
+          layer={layer}
+          side={side}
+          version={previewVersion}
+          colors={colors}
+          className="mx-auto h-48 w-full max-w-md"
+        />
         <div className="flex flex-col flex-nowrap items-center gap-[2px]">
           {chunk &&
             chunk.faces &&
@@ -383,6 +393,7 @@ function FacesDialog({
                                 if (brushColor === 0) face.set(0);
                                 else face.set((face.get() & 0x80) + brushColor);
                               }
+                              setPreviewVersion((v) => v + 1);
                             }
                           }}
                           className="h-12 w-12"
