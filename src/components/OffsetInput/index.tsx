@@ -24,9 +24,11 @@ function OffsetInput({
   "value" | "onChange" | "type"
 >) {
   return (
-    <div className={cn("flex shrink flex-col", className)}>
+    <div className={cn("flex w-full shrink flex-col", className)}>
       {label ? (
-        <span className="mb-1 text-xs text-muted-foreground">{label}</span>
+        <span className="mb-1 text-left text-xs text-muted-foreground">
+          {label}
+        </span>
       ) : null}
       <div className="flex flex-nowrap">
         <ControlledTextField

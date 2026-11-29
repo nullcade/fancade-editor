@@ -11,7 +11,7 @@ import {
   LockOpen,
   Plus,
   Save,
-  Square,
+  SquareDashed,
   Trash2,
 } from "lucide-react";
 import { Game, Chunk } from "custom_modules/GameFormat";
@@ -57,21 +57,21 @@ function ActionButtons({
   facesDisabled: boolean;
 }) {
   return (
-    <div className="flex flex-row flex-nowrap gap-2">
-      <Button variant="outline" className="w-full" onClick={onBlocks}>
+    <div className="flex w-full flex-row flex-nowrap gap-2">
+      <Button variant="outline" className="flex-1" onClick={onBlocks}>
         <LayoutGrid />
         Blocks
       </Button>
       <Button
         variant="outline"
-        className="w-full"
+        className="flex-1"
         onClick={onFaces}
         disabled={facesDisabled}
       >
         <Grid3x3 />
         Faces
       </Button>
-      <Button variant="outline" className="w-full" onClick={onWires}>
+      <Button variant="outline" className="flex-1" onClick={onWires}>
         <Cable />
         Wires
       </Button>
@@ -237,7 +237,7 @@ function ChunksTab({
         </div>
       </Area>
       <Area className={chunk !== "" ? undefined : "hidden"}>
-        <div className="flex flex-row flex-wrap items-center gap-2">
+        <div className="flex flex-row flex-wrap items-end gap-2">
           <Button
             variant="outline"
             className="w-full"
@@ -252,42 +252,59 @@ function ChunksTab({
             <Trash2 />
             Delete Chunk
           </Button>
-          <Select
-            value={String(
-              (chunk !== "" && game.chunks[parseInt(chunk)].type) || 0,
-            )}
-            disabled={chunk === ""}
-            onValueChange={(value) => {
-              game.chunks[parseInt(chunk)].type = parseInt(
-                value,
-              ) as Chunk.Type;
-              setGame(game);
-            }}
-          >
-            <SelectTrigger className="h-14 w-14 shrink-0 justify-center px-0 [&>svg]:hidden">
-              <span className="flex items-center justify-center [&_svg]:h-6 [&_svg]:w-6">
-                <ChunkTypeIcon
-                  type={
-                    (chunk !== "" && game.chunks[parseInt(chunk)].type) || 0
-                  }
-                />
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={String(Chunk.Type.Rigid)}>
-                <Box className="h-5 w-5" />
-              </SelectItem>
-              <SelectItem value={String(Chunk.Type.Physics)}>
-                <Circle className="h-5 w-5" />
-              </SelectItem>
-              <SelectItem value={String(Chunk.Type.Script)}>
-                <FileJson className="h-5 w-5" />
-              </SelectItem>
-              <SelectItem value={String(Chunk.Type.Level)}>
-                <Save className="h-5 w-5" />
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex shrink-0 flex-col">
+            <span className="mb-1 text-left text-xs text-muted-foreground">
+              Type
+            </span>
+            <Select
+              value={String(
+                (chunk !== "" && game.chunks[parseInt(chunk)].type) || 0,
+              )}
+              disabled={chunk === ""}
+              onValueChange={(value) => {
+                game.chunks[parseInt(chunk)].type = parseInt(
+                  value,
+                ) as Chunk.Type;
+                setGame(game);
+              }}
+            >
+              <SelectTrigger className="h-14 w-14 shrink-0 justify-center px-0 [&>svg]:hidden">
+                <span className="flex items-center justify-center [&_svg]:h-6 [&_svg]:w-6">
+                  <ChunkTypeIcon
+                    type={
+                      (chunk !== "" && game.chunks[parseInt(chunk)].type) || 0
+                    }
+                  />
+                </span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={String(Chunk.Type.Rigid)}>
+                  <span className="flex items-center gap-2">
+                    <Box className="h-4 w-4" />
+                    Rigid
+                  </span>
+                </SelectItem>
+                <SelectItem value={String(Chunk.Type.Physics)}>
+                  <span className="flex items-center gap-2">
+                    <Circle className="h-4 w-4" />
+                    Physics
+                  </span>
+                </SelectItem>
+                <SelectItem value={String(Chunk.Type.Script)}>
+                  <span className="flex items-center gap-2">
+                    <FileJson className="h-4 w-4" />
+                    Script
+                  </span>
+                </SelectItem>
+                <SelectItem value={String(Chunk.Type.Level)}>
+                  <span className="flex items-center gap-2">
+                    <Save className="h-4 w-4" />
+                    Level
+                  </span>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           <div className="min-w-[10rem] flex-shrink flex-grow">
             <ControlledTextField
               label="Name"
@@ -336,6 +353,9 @@ function ChunksTab({
             </Button>
           </div>
           <div className="w-48 shrink-0">
+            <span className="mb-1 block text-left text-xs text-muted-foreground">
+              Collider
+            </span>
             <Select
               value={String(
                 (chunk !== "" && game.chunks[parseInt(chunk)].collider) || 0,
@@ -357,13 +377,13 @@ function ChunksTab({
               <SelectContent>
                 <SelectItem value={String(Chunk.Collider.Passthrough)}>
                   <span className="flex items-center gap-2">
-                    <Square className="h-4 w-4" />
+                    <SquareDashed className="h-4 w-4" />
                     Passthrough
                   </span>
                 </SelectItem>
                 <SelectItem value={String(Chunk.Collider.Box)}>
                   <span className="flex items-center gap-2">
-                    <Square className="h-4 w-4" />
+                    <Box className="h-4 w-4" />
                     Box
                   </span>
                 </SelectItem>
@@ -398,17 +418,15 @@ function ChunksTab({
               return parseInt(event.target.value as string);
             }}
           />
-          <div className="flex flex-row flex-nowrap gap-2">
-            <ActionButtons
-              onBlocks={() => setCommingSoon(true)}
-              onFaces={() => setFacesDialog(true)}
-              onWires={() => setCommingSoon(true)}
-              facesDisabled={
-                chunk === "" ||
-                game.chunks[parseInt(chunk)].type === Chunk.Type.Level
-              }
-            />
-          </div>
+          <ActionButtons
+            onBlocks={() => setCommingSoon(true)}
+            onFaces={() => setFacesDialog(true)}
+            onWires={() => setCommingSoon(true)}
+            facesDisabled={
+              chunk === "" ||
+              game.chunks[parseInt(chunk)].type === Chunk.Type.Level
+            }
+          />
         </div>
       </Area>
       <Area className={chunk === "" ? "hidden" : undefined}>

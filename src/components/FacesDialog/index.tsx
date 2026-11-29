@@ -358,7 +358,7 @@ function FacesDialog({
         <DialogHeader>
           <DialogTitle>{"Block Faces"}</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col flex-nowrap gap-[2px]">
+        <div className="flex flex-col flex-nowrap items-center gap-[2px]">
           {chunk &&
             chunk.faces &&
             chunk.faces[0].map((_, y) => (
@@ -426,6 +426,7 @@ function FacesDialog({
               <SelectItem value="5">Z-</SelectItem>
             </SelectContent>
           </Select>
+          <span className="text-xs text-muted-foreground">layer</span>
           <Button
             variant="outline"
             size="icon"
@@ -440,7 +441,6 @@ function FacesDialog({
           </Button>
           <ControlledTextField
             type="number"
-            label="layer"
             value={layer}
             setValue={(value) =>
               setLayer(
@@ -464,8 +464,8 @@ function FacesDialog({
               return event.target.value;
             }}
             ref={layerInputRef}
-            className="max-w-[3.5rem]"
-            inputClassName="text-center"
+            className="shrink-0"
+            inputClassName="w-14 text-center"
           />
           <Button
             variant="outline"
@@ -531,7 +531,7 @@ function FacesDialog({
                   default: {
                     card: {
                       width: "275px",
-                      height: "75px",
+                      height: "115px",
                       flexWrap: "wrap-reverse",
                       flexDirection: "column-reverse",
                     },

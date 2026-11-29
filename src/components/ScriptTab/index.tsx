@@ -13,6 +13,7 @@ import {
 import { Button } from "components/ui/button";
 import { LoadingButton } from "components/ui/loading-button";
 import { parse, fancadeResult } from "custom_modules/FanScript";
+import { cn } from "lib/utils";
 import FanScript from "../../custom_modules/FanScript/fanscript.dts?raw";
 import { nanoid } from "nanoid";
 import * as prettier from "prettier/standalone";
@@ -53,12 +54,12 @@ function ScriptTab({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <div className="flex flex-row flex-nowrap gap-2 px-2 pt-2">
+      <div className="flex flex-row flex-nowrap gap-2 px-2 pb-2 pt-2">
         <LoadingButton
           variant="outline"
           loading={saving}
           disabled={script.current === null}
-          className={saved ? "text-green-500" : undefined}
+          className={cn("flex-1", saved && "text-green-500")}
           onClick={() => {
             if (saving || script.current === null) return;
             setSaving(true);
@@ -104,7 +105,7 @@ function ScriptTab({
           variant="outline"
           loading={building}
           disabled={!buildable || building}
-          className={builded ? "text-green-500" : undefined}
+          className={cn("flex-1", builded && "text-green-500")}
           onClick={() => {
             if (building || script.current === null) return;
             setBuilding(true);

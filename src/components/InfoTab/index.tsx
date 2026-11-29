@@ -72,10 +72,11 @@ function InfoTab({
           className="flex flex-col p-0 pr-6"
         >
           <div className="flex items-start gap-2">
-            <div className="flex flex-1 flex-wrap gap-4">
-              <div className="min-w-[12rem] flex-1">
-                <ControlledTextField
-                  label="Title"
+            <div className="flex flex-1 flex-col gap-4">
+              <div className="flex flex-wrap gap-4">
+                <div className="min-w-[12rem] flex-1">
+                  <ControlledTextField
+                    label="Title"
                   value={game.title}
                   placeholder="New Game"
                   setValue={(value) => {
@@ -119,6 +120,7 @@ function InfoTab({
                     return event.target.value;
                   }}
                 />
+              </div>
               </div>
               <div className="min-w-[12rem] flex-1">
                 <ControlledTextField

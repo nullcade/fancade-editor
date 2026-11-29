@@ -18,6 +18,7 @@ export type ControlledTextFieldProps = {
   disabled?: boolean;
   className?: string;
   inputClassName?: string;
+  labelPosition?: "top" | "left";
 } & Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "value" | "onChange" | "type" | "defaultValue"
@@ -28,6 +29,7 @@ function ControlledTextField(
     setValue,
     valueCheck = (event) => event.target.value,
     label,
+    labelPosition = "top",
     multiline,
     rows,
     className,
@@ -47,9 +49,24 @@ function ControlledTextField(
   );
 
   return (
-    <div className={cn("flex min-w-0 flex-col", className)}>
+    <div
+      className={cn(
+        "flex min-w-0",
+        labelPosition === "left"
+          ? "flex-row items-center gap-2"
+          : "flex-col",
+        className,
+      )}
+    >
       {label ? (
-        <Label className="mb-1 text-xs text-muted-foreground">{label}</Label>
+        <Label
+          className={cn(
+            "text-left text-xs text-muted-foreground",
+            labelPosition === "left" ? "mb-0" : "mb-1",
+          )}
+        >
+          {label}
+        </Label>
       ) : null}
       {multiline ? (
         <textarea
