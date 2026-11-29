@@ -1,28 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  Stack,
-  ListItem,
-  IconButton,
-  Collapse,
-  Switch,
-  FormControlLabel,
-  Button,
-  ButtonGroup,
-} from "@mui/material";
+import { ChevronDown, ChevronUp, ExternalLink, Save, Trash2 } from "lucide-react";
 import Area from "components/Area";
-import { LoadingButton } from "@mui/lab";
-import {
-  ExpandLess,
-  ExpandMore,
-  Save,
-  Launch,
-  DeleteOutline,
-} from "@mui/icons-material";
+import { Button } from "components/ui/button";
+import { LoadingButton } from "components/ui/loading-button";
+import { Switch } from "components/ui/switch";
 import { Game, newGame } from "custom_modules/GameFormat";
 import FileImport from "components/FileImport";
 import FileExport from "components/FileExport";
-import theme from "theme";
-import ControlledTextField from "components/ControlledTextArea/index.tsx";
+import ControlledTextField from "components/ControlledTextArea";
 import { storeGame, loadGame, listGames, deleteGame } from "./db";
 
 function sortGames(a: string, b: string) {
@@ -77,186 +62,167 @@ function InfoTab({
   useEffect(doScroll);
 
   return (
-    <Stack
-      justifyContent="flex-start"
-      flexWrap="nowrap"
-      sx={{
-        overflowY: "scroll",
-        height: "fit-content",
-        maxHeight: "100%",
-        "-ms-overflow-style": "none",
-        "scrollbar-width": "none",
-        ":-webkit-scrollbar": {
-          display: "none",
-        },
-      }}
+    <div
+      className="flex h-full flex-col flex-nowrap gap-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       ref={stackRef}
-      onScroll={(event) => doScroll()}
-      onResize={(event) => doScroll()}
+      onScroll={() => doScroll()}
     >
-      <Area sx={{ paddingRight: 0 }}>
-        <ListItem
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            padding: 0,
-            alignItems: "stretch",
-            paddingRight: theme.spacing(6),
-          }}
-          secondaryAction={
-            <IconButton
-              edge="end"
-              aria-label="comments"
+      <Area className="pr-0">
+        <div
+          className="flex flex-col p-0 pr-6"
+        >
+          <div className="flex items-start gap-2">
+            <div className="flex flex-1 flex-wrap gap-4">
+              <div className="min-w-[12rem] flex-1">
+                <ControlledTextField
+                  label="Title"
+                  value={game.title}
+                  placeholder="New Game"
+                  setValue={(value) => {
+                    game.title = value as string;
+                    setGame(game);
+                    updateTitle();
+                  }}
+                  valueCheck={(event) => {
+                    if (
+                      new TextEncoder().encode(event.target.value as string)
+                        .length > (limitSize ? 16 : 255)
+                    )
+                      return String.fromCharCode(
+                        ...new TextEncoder()
+                          .encode(event.target.value as string)
+                          .slice(0, limitSize ? 16 : 255),
+                      );
+                    return event.target.value;
+                  }}
+                />
+              </div>
+              <div className="min-w-[12rem] flex-1">
+                <ControlledTextField
+                  label="Author"
+                  value={game.author}
+                  placeholder="Unknown Author"
+                  setValue={(value) => {
+                    game.author = value as string;
+                    setGame(game);
+                  }}
+                  valueCheck={(event) => {
+                    if (
+                      new TextEncoder().encode(event.target.value as string)
+                        .length > (limitSize ? 16 : 255)
+                    )
+                      return String.fromCharCode(
+                        ...new TextEncoder()
+                          .encode(event.target.value as string)
+                          .slice(0, limitSize ? 16 : 255),
+                      );
+                    return event.target.value;
+                  }}
+                />
+              </div>
+              <div className="min-w-[12rem] flex-1">
+                <ControlledTextField
+                  label="Description"
+                  value={game.description}
+                  placeholder="A Fancade game"
+                  setValue={(value) => {
+                    game.description = value as string;
+                    setGame(game);
+                  }}
+                  valueCheck={(event) => {
+                    if (
+                      new TextEncoder().encode(event.target.value as string)
+                        .length > (limitSize ? 132 : 255)
+                    )
+                      return String.fromCharCode(
+                        ...new TextEncoder()
+                          .encode(event.target.value as string)
+                          .slice(0, limitSize ? 132 : 255),
+                      );
+                    return event.target.value;
+                  }}
+                  multiline
+                  rows={4}
+                />
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Toggle advanced"
               onClick={() => setAdvanced(!advanced)}
             >
-              {advanced ? <ExpandLess /> : <ExpandMore />}
-            </IconButton>
-          }
-        >
-          <Stack direction="row" flexWrap="wrap">
-            <ControlledTextField
-              label="Title"
-              value={game.title}
-              placeholder="New Game"
-              setValue={(value) => {
-                game.title = value as string;
-                setGame(game);
-                updateTitle();
-              }}
-              valueCheck={(event) => {
-                if (
-                  new TextEncoder().encode(event.target.value as string)
-                    .length > (limitSize ? 16 : 255)
-                )
-                  return String.fromCharCode(
-                    ...new TextEncoder()
-                      .encode(event.target.value as string)
-                      .slice(0, limitSize ? 16 : 255),
-                  );
-                return event.target.value;
-              }}
-            />
-            <ControlledTextField
-              label="Author"
-              value={game.author}
-              placeholder="Unknown Author"
-              setValue={(value) => {
-                game.author = value as string;
-                setGame(game);
-              }}
-              valueCheck={(event) => {
-                if (
-                  new TextEncoder().encode(event.target.value as string)
-                    .length > (limitSize ? 16 : 255)
-                )
-                  return String.fromCharCode(
-                    ...new TextEncoder()
-                      .encode(event.target.value as string)
-                      .slice(0, limitSize ? 16 : 255),
-                  );
-                return event.target.value;
-              }}
-            />
-            <ControlledTextField
-              label="Description"
-              value={game.description}
-              placeholder="A Fancade game"
-              setValue={(value) => {
-                game.description = value as string;
-                setGame(game);
-              }}
-              valueCheck={(event) => {
-                if (
-                  new TextEncoder().encode(event.target.value as string)
-                    .length > (limitSize ? 132 : 255)
-                )
-                  return String.fromCharCode(
-                    ...new TextEncoder()
-                      .encode(event.target.value as string)
-                      .slice(0, limitSize ? 132 : 255),
-                  );
-                return event.target.value;
-              }}
-              multiline
-              rows={4}
-            />
-          </Stack>
-          <Collapse in={advanced}>
-            <Stack
-              direction="row"
-              flexWrap="wrap"
-              sx={{ paddingTop: theme.spacing(2) }}
-            >
-              <ControlledTextField
-                label="App Version"
-                value={game.appVersion}
-                type="number"
-                setValue={(value) => {
-                  game.appVersion = parseInt(value as string);
-                  setGame(game);
-                }}
-                valueCheck={(event) => {
-                  const value = Math.min(
-                    Math.max(parseInt(event.target.value), 0),
-                    65535,
-                  );
-                  return `${value}`;
-                }}
-              />
-              <ControlledTextField
-                label="ID Offset"
-                value={game.idOffset}
-                type="number"
-                setValue={(value) => {
-                  game.idOffset = parseInt(value as string);
-                  setGame(game);
-                }}
-                valueCheck={(event) => {
-                  const value = Math.min(
-                    Math.max(parseInt(event.target.value), 0),
-                    65535,
-                  );
-                  return `${value}`;
-                }}
-              />
-            </Stack>
-          </Collapse>
-        </ListItem>
+              {advanced ? <ChevronUp /> : <ChevronDown />}
+            </Button>
+          </div>
+          {advanced ? (
+            <div className="flex flex-wrap gap-4 pt-4">
+              <div className="min-w-[12rem] flex-1">
+                <ControlledTextField
+                  label="App Version"
+                  value={game.appVersion}
+                  type="number"
+                  setValue={(value) => {
+                    game.appVersion = parseInt(value as string);
+                    setGame(game);
+                  }}
+                  valueCheck={(event) => {
+                    const value = Math.min(
+                      Math.max(parseInt(event.target.value), 0),
+                      65535,
+                    );
+                    return `${value}`;
+                  }}
+                />
+              </div>
+              <div className="min-w-[12rem] flex-1">
+                <ControlledTextField
+                  label="ID Offset"
+                  value={game.idOffset}
+                  type="number"
+                  setValue={(value) => {
+                    game.idOffset = parseInt(value as string);
+                    setGame(game);
+                  }}
+                  valueCheck={(event) => {
+                    const value = Math.min(
+                      Math.max(parseInt(event.target.value), 0),
+                      65535,
+                    );
+                    return `${value}`;
+                  }}
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
       </Area>
       <Area>
-        <Stack>
-          <FormControlLabel
-            label="Limit input size"
-            control={
-              <Switch
-                checked={limitSize}
-                onChange={(event) => {
-                  setLimitSize(event.target.checked);
-                }}
-              />
-            }
+        <label className="flex items-center gap-2 text-sm">
+          <Switch
+            checked={limitSize}
+            onCheckedChange={(checked) => setLimitSize(checked)}
           />
-        </Stack>
+          Limit input size
+        </label>
       </Area>
       <Area>
-        <Stack>
-          <Stack direction="row">
-            <FileImport
-              setFile={setGame}
-              storedGames={storedGames}
-              setStoredGames={setStoredGames}
-            />
-            <FileExport game={game} />
-          </Stack>
-        </Stack>
+        <div className="flex flex-row gap-2">
+          <FileImport
+            setFile={setGame}
+            storedGames={storedGames}
+            setStoredGames={setStoredGames}
+          />
+          <FileExport game={game} />
+        </div>
       </Area>
       <Area>
-        <Stack gap={0}>
-          <Stack direction="row">
+        <div className="flex flex-col gap-0">
+          <div className="flex flex-row">
             <LoadingButton
-              variant="outlined"
-              startIcon={<Save />}
+              variant="outline"
               loading={storingGame}
+              className="flex-grow"
               onClick={() => {
                 setStoringGame(true);
                 storeGame(game).then(() => setStoringGame(false));
@@ -265,56 +231,53 @@ function InfoTab({
                   setStoredGames(storedGames);
                 }
               }}
-              sx={{ flexGrow: 1 }}
             >
+              <Save />
               Save
             </LoadingButton>
-          </Stack>
-          <Stack
-            direction="row"
-            paddingTop={storedGames.length ? theme.spacing(2) : 0}
-          >
-            {storedGames.sort(sortGames).map((title, i) => (
-              <ButtonGroup
-                key={i}
-                sx={{
-                  boxSizing: "border-box",
-                  flexBasis: title === "New Game" ? "100%" : "45%",
-                  flexGrow: 1,
-                }}
-              >
-                <LoadingButton
-                  variant="outlined"
-                  endIcon={<Launch />}
-                  loading={loadingGame === title}
-                  onClick={() => {
-                    setLoadingGame(title);
-                    loadGame(title).then((game) => {
-                      setGame(game);
-                      setLoadingGame(null);
-                    });
-                  }}
-                  sx={{ flexGrow: 1, whiteSpace: "nowrap" }}
+          </div>
+          {storedGames.length ? (
+            <div className="flex flex-wrap gap-2 pt-4">
+              {storedGames.sort(sortGames).map((title, i) => (
+                <div
+                  key={i}
+                  className="flex min-w-[45%] flex-grow items-stretch gap-1"
                 >
-                  Open {title}
-                </LoadingButton>
-                {title !== "New Game" ? (
-                  <Button
-                    size="small"
+                  <LoadingButton
+                    variant="outline"
+                    loading={loadingGame === title}
+                    className="flex-grow whitespace-nowrap"
                     onClick={() => {
-                      deleteGame(title);
-                      setStoredGames(storedGames.filter((g) => g !== title));
+                      setLoadingGame(title);
+                      loadGame(title).then((game) => {
+                        setGame(game);
+                        setLoadingGame(null);
+                      });
                     }}
                   >
-                    <DeleteOutline />
-                  </Button>
-                ) : undefined}
-              </ButtonGroup>
-            ))}
-          </Stack>
-        </Stack>
+                    <ExternalLink />
+                    Open {title}
+                  </LoadingButton>
+                  {title !== "New Game" ? (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={`Delete ${title}`}
+                      onClick={() => {
+                        deleteGame(title);
+                        setStoredGames(storedGames.filter((g) => g !== title));
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  ) : undefined}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </Area>
-    </Stack>
+    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 import React from "react";
 import zlib from "pako";
-import { FileDownload, DataObject } from "@mui/icons-material";
-import { Button, ButtonGroup } from "@mui/material";
+import { Download, FileJson } from "lucide-react";
+import { Button } from "components/ui/button";
 import { GameEncoder, Game, Chunk } from "custom_modules/GameFormat";
 
 function FileExport({ game }: { game: Game.Data }) {
@@ -45,22 +45,24 @@ function FileExport({ game }: { game: Game.Data }) {
     return flatChunks;
   };
   return (
-    <ButtonGroup>
+    <div className="flex w-full gap-2">
       <Button
-        variant="outlined"
-        startIcon={<FileDownload />}
+        variant="outline"
+        className="flex-1"
         onClick={() => {
           saveFile(
             zlib.deflate(new GameEncoder(game).encGame()),
             (game.title.length !== 0 ? game.title : "New Game") + ".fc",
           );
         }}
-        sx={{ flexGrow: 1 }}
       >
+        <Download />
         Export
       </Button>
       <Button
-        size="small"
+        variant="outline"
+        size="icon"
+        aria-label="Export JSON"
         onClick={() => {
           saveFile(
             JSON.stringify(
@@ -79,9 +81,9 @@ function FileExport({ game }: { game: Game.Data }) {
           );
         }}
       >
-        <DataObject />
+        <FileJson />
       </Button>
-    </ButtonGroup>
+    </div>
   );
 }
 

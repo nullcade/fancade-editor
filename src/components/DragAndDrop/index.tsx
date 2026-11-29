@@ -1,5 +1,4 @@
-import { Box, CircularProgress } from "@mui/material";
-import FileOpenRoundedIcon from "@mui/icons-material/FileOpenRounded";
+import { FileInput, Loader2 } from "lucide-react";
 import { GameDecoder, Game } from "custom_modules/GameFormat";
 import zlib from "pako";
 import { Buffer } from "buffer";
@@ -85,10 +84,9 @@ function DragAndDrop({
     });
   });
   return (
-    <Box
-      sx={{
-        height: "100%",
-        width: "100%",
+    <div
+      className="pointer-events-none fixed left-0 top-0 z-[9999999999] flex h-full w-full flex-col items-center justify-center transition-[opacity,backdrop-filter,background-color] duration-300"
+      style={{
         transition:
           "opacity 225ms cubic-bezier(0.4, 0, 0.2, 1), " +
           "backdrop-filter 225ms cubic-bezier(0.4, 0, 0.2, 1), " +
@@ -99,36 +97,16 @@ function DragAndDrop({
             : error
               ? "rgba(64, 0, 0, 0.5)"
               : "rgba(0, 0, 0, 0.5)",
-        position: "fixed",
-        top: 0,
-        left: 0,
         opacity,
-        display: "flex",
-        flexDirection: "column",
-        pointerEvents: "none",
-        alignItems: "center",
-        justifyContent: "center",
         backdropFilter: opacity ? "blur(5px)" : "blur(0)",
-        zIndex: "9999999999",
       }}
     >
-      <FileOpenRoundedIcon
-        sx={{
-          fontSize: "6rem",
-        }}
-      />
+      <FileInput className="h-24 w-24" />
       {loading ? (
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "1rem",
-          }}
-        >
-          <CircularProgress size="2rem" />
+        <div className="flex items-center justify-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin" />
           <h3>Loading...</h3>
-        </Box>
+        </div>
       ) : (
         <h3>
           {
@@ -142,7 +120,7 @@ function DragAndDrop({
           }
         </h3>
       )}
-    </Box>
+    </div>
   );
 }
 
