@@ -51,7 +51,7 @@ function valueSolver(
     );
     // if (typeof left !== typeof right) throw Error("Different type values");
     if (typeof left === "number" && typeof right === "number")
-      switch (value.operatorToken.kind) {
+      switch (value.operatorToken.kind as number) {
         case 29:
           return left < right;
         case 31:
@@ -86,7 +86,7 @@ function valueSolver(
           throw new Error("Wrong operation type!");
       }
     else if (typeof left === "boolean" && typeof right === "boolean")
-      switch (value.operatorToken.kind) {
+      switch (value.operatorToken.kind as number) {
         case 29:
           return left < right;
         case 31:
@@ -103,7 +103,7 @@ function valueSolver(
           throw new Error("Wrong operation type!");
       }
     else if (typeof left === "string" && typeof right === "string")
-      switch (value.operatorToken.kind) {
+      switch (value.operatorToken.kind as number) {
         case 29:
           return left < right;
         case 31:
@@ -122,7 +122,7 @@ function valueSolver(
           throw new Error("Wrong operation type!");
       }
     else if (typeof left !== "number" && typeof right !== "number")
-      switch (value.operatorToken.kind) {
+      switch (value.operatorToken.kind as number) {
         case 29:
           return left < right;
         case 31:
@@ -139,7 +139,7 @@ function valueSolver(
           throw new Error("Wrong operation type!");
       }
     else if (typeof left === "number" && typeof right === "string")
-      switch (value.operatorToken.kind) {
+      switch (value.operatorToken.kind as number) {
         case 39:
           return left + right;
         case 55:
@@ -150,7 +150,7 @@ function valueSolver(
           throw new Error("Wrong operation type!");
       }
     else if (typeof left === "string" && typeof right === "number")
-      switch (value.operatorToken.kind) {
+      switch (value.operatorToken.kind as number) {
         case 39:
           return left + right;
         case 55:
@@ -161,7 +161,7 @@ function valueSolver(
           throw new Error("Wrong operation type!");
       }
     else
-      switch (value.operatorToken.kind) {
+      switch (value.operatorToken.kind as number) {
         case 55:
           return left && right;
         case 56:

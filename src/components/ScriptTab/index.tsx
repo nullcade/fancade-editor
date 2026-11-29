@@ -2,22 +2,18 @@ import { Game } from "custom_modules/GameFormat";
 import React, { useRef, useState } from "react";
 import Editor from "@monaco-editor/react";
 import Monaco from "monaco-editor";
+import { CaseSensitive, Hammer, Save } from "lucide-react";
 import {
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogContentText,
+  DialogFooter,
+  DialogHeader,
   DialogTitle,
-  Stack,
-} from "@mui/material";
-import {
-  ConstructionRounded,
-  LocalParkingRounded,
-  SaveRounded,
-} from "@mui/icons-material";
-import { LoadingButton } from "@mui/lab";
+} from "components/ui/dialog";
+import { Button } from "components/ui/button";
+import { LoadingButton } from "components/ui/loading-button";
 import { parse, fancadeResult } from "custom_modules/FanScript";
+import { cn } from "lib/utils";
 import FanScript from "../../custom_modules/FanScript/fanscript.dts?raw";
 import { nanoid } from "nanoid";
 import * as prettier from "prettier/standalone";
@@ -44,31 +40,26 @@ function ScriptTab({
   const dialogTitle = useRef<string>("");
   const dialogBody = useRef<string>("");
   return (
-    <Stack height="100%" flexDirection="column" flexWrap="nowrap">
-      <Dialog
-        open={errorDialogOpen}
-        keepMounted
-        onClose={() => setErrorDialogOpen(false)}
-      >
-        <DialogTitle>{dialogTitle.current}</DialogTitle>
+    <div className="flex h-full flex-col flex-nowrap">
+      <Dialog open={errorDialogOpen} onOpenChange={setErrorDialogOpen}>
         <DialogContent>
-          <DialogContentText>{dialogBody.current}</DialogContentText>
+          <DialogHeader>
+            <DialogTitle>{dialogTitle.current}</DialogTitle>
+          </DialogHeader>
+          <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+            {dialogBody.current}
+          </p>
+          <DialogFooter>
+            <Button onClick={() => setErrorDialogOpen(false)}>Close</Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setErrorDialogOpen(false)}>Close</Button>
-        </DialogActions>
       </Dialog>
-      <Stack
-        flexDirection="row"
-        flexWrap="nowrap"
-        paddingX=".5rem"
-        paddingTop=".5rem"
-      >
+      <div className="flex flex-row flex-nowrap gap-2 px-2 pb-2 pt-2">
         <LoadingButton
-          variant="outlined"
-          loadingPosition="start"
-          color={saved ? "success" : undefined}
-          startIcon={<SaveRounded />}
+          variant="outline"
+          loading={saving}
+          disabled={script.current === null}
+          className={cn("flex-1", saved && "text-green-500")}
           onClick={() => {
             if (saving || script.current === null) return;
             setSaving(true);
@@ -84,44 +75,37 @@ function ScriptTab({
             setSaved(true);
             setTimeout(() => setSaved(false), 1000);
           }}
-          loading={saving}
-          disabled={script.current === null}
         >
+          <Save />
           Save
         </LoadingButton>
         <LoadingButton
-          variant="contained"
-          loadingPosition="center"
-          color={formatted ? "success" : undefined}
+          size="icon"
+          loading={formatting}
+          disabled={script.current === null}
+          aria-label="Format"
+          className={formatted ? "text-green-500" : undefined}
           onClick={async () => {
             if (formatting || script.current === null) return;
             setFormatting(true);
             const text = await prettier
               .format(script.current.getValue(), {
                 parser: "typescript",
-                plugins: [parserTs, prettierPluginEstree],
+                plugins: [parserTs as any, prettierPluginEstree as any],
               });
             script.current?.setValue(text);
             setFormatting(false);
             setFormatted(true);
             setTimeout(() => setFormatted(false), 1000);
           }}
-          sx={{
-            aspectRatio: "1/1",
-            minWidth: "auto",
-            maxWidth: "fit-content",
-            padding: "6px",
-          }}
-          loading={saving}
-          disabled={script.current === null}
         >
-          <LocalParkingRounded />
+          <CaseSensitive />
         </LoadingButton>
         <LoadingButton
-          variant="outlined"
-          loadingPosition="start"
-          color={builded ? "success" : undefined}
-          startIcon={<ConstructionRounded />}
+          variant="outline"
+          loading={building}
+          disabled={!buildable || building}
+          className={cn("flex-1", builded && "text-green-500")}
           onClick={() => {
             if (building || script.current === null) return;
             setBuilding(true);
@@ -153,12 +137,11 @@ function ScriptTab({
               setSaved(false);
             }, 1000);
           }}
-          disabled={!buildable || building}
-          loading={building}
         >
+          <Hammer />
           Build
         </LoadingButton>
-      </Stack>
+      </div>
       <Editor
         height="100%"
         theme="vs-dark"
@@ -212,7 +195,7 @@ function ScriptTab({
           );
         }}
       />
-    </Stack>
+    </div>
   );
 }
 

@@ -1,39 +1,32 @@
 import {
-  Button,
-  ButtonBase,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Slide,
-  Stack,
-  Select,
-  IconButton,
-  MenuItem,
-} from "@mui/material";
-import { TransitionProps } from "@mui/material/transitions";
+  Brush,
+  Eraser,
+  Focus,
+  Minus,
+  Plus,
+} from "lucide-react";
 import { Chunk } from "custom_modules/GameFormat";
 import React, { useRef, useState } from "react";
 import ControlledTextField from "components/ControlledTextArea";
 import {
-  AddRounded,
-  Brush,
-  CenterFocusWeakRounded,
-  ClearRounded,
-  RemoveRounded,
-} from "@mui/icons-material";
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "components/ui/dialog";
+import { Button } from "components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "components/ui/select";
 import { GithubPicker } from "react-color";
 import tinycolor from "tinycolor2";
 import getFace from "./getFace";
-
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & {
-    children: React.ReactElement<any, any>;
-  },
-  ref: React.Ref<unknown>,
-) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+import FacesPreview from "./FacesPreview";
 
 function FacesDialog({
   open,
@@ -354,29 +347,44 @@ function FacesDialog({
   const [glueBrush, setGlueBrush] = useState<boolean>(false);
   const [displayColorPicker, setDisplayColorPicker] = useState<boolean>(false);
   const [brushColor, setBrushColor] = useState<number>(0);
-  const layerInputRef = useRef<null | HTMLDivElement>(null);
+  const [previewVersion, setPreviewVersion] = useState<number>(0);
+  const layerInputRef = useRef<HTMLInputElement>(null);
   return (
     <Dialog
       open={open}
-      TransitionComponent={Transition}
-      keepMounted
-      onClose={handleClose}
+      onOpenChange={(next) => {
+        if (!next) handleClose();
+      }}
     >
-      <DialogTitle>{"Block Faces"}</DialogTitle>
-      <DialogContent>
-        <Stack gap="2px" flexDirection="column" flexWrap="nowrap">
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{"Block Faces"}</DialogTitle>
+        </DialogHeader>
+        <FacesPreview
+          faces={chunk?.faces}
+          layer={layer}
+          side={side}
+          version={previewVersion}
+          colors={colors}
+          className="mx-auto h-48 w-full max-w-md"
+        />
+        <div className="flex flex-col flex-nowrap items-center gap-[2px]">
           {chunk &&
             chunk.faces &&
             chunk.faces[0].map((_, y) => (
-              <Stack key={y} gap="2px" flexDirection="row" flexWrap="nowrap">
+              <div
+                key={y}
+                className="flex flex-row flex-nowrap gap-[2px]"
+              >
                 {chunk.faces &&
                   chunk.faces[0].map((_, x) => {
                     if (chunk.faces) {
                       const face = new getFace(chunk.faces, layer, side, x, y);
                       const color = face.get();
                       return (
-                        <ButtonBase
+                        <button
                           key={x}
+                          type="button"
                           onClick={() => {
                             if (chunk.faces) {
                               if (glueBrush) {
@@ -385,11 +393,11 @@ function FacesDialog({
                                 if (brushColor === 0) face.set(0);
                                 else face.set((face.get() & 0x80) + brushColor);
                               }
+                              setPreviewVersion((v) => v + 1);
                             }
                           }}
-                          sx={{
-                            width: "3rem",
-                            height: "3rem",
+                          className="h-12 w-12"
+                          style={{
                             background:
                               (color & 0x7f) === 0x00
                                 ? `linear-gradient(0deg, ${transparentBorderColor} 0%, transparent 5%, transparent 95%, ${transparentBorderColor} 100%), linear-gradient(90deg, ${transparentBorderColor} 0%, transparent 5%, transparent 95%, ${transparentBorderColor} 100%)`
@@ -405,46 +413,45 @@ function FacesDialog({
                     }
                     return undefined;
                   })}
-              </Stack>
+              </div>
             ))}
-        </Stack>
-        <Stack
-          flexDirection="row"
-          flexWrap="nowrap"
-          sx={{
-            marginTop: "1rem",
-            alignItems: "center",
-          }}
+        </div>
+        <div
+          className="mt-4 flex flex-row flex-nowrap items-center gap-2"
         >
           <Select
-            value={side}
-            onChange={(event) =>
-              setSide(
-                typeof event.target.value === "string"
-                  ? (parseInt(event.target.value) as 0 | 1 | 2 | 3 | 4 | 5)
-                  : event.target.value,
-              )
+            value={String(side)}
+            onValueChange={(value) =>
+              setSide(parseInt(value) as 0 | 1 | 2 | 3 | 4 | 5)
             }
           >
-            <MenuItem value={0}>X+</MenuItem>
-            <MenuItem value={1}>X-</MenuItem>
-            <MenuItem value={2}>Y+</MenuItem>
-            <MenuItem value={3}>Y-</MenuItem>
-            <MenuItem value={4}>Z+</MenuItem>
-            <MenuItem value={5}>Z-</MenuItem>
+            <SelectTrigger className="w-auto">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0">X+</SelectItem>
+              <SelectItem value="1">X-</SelectItem>
+              <SelectItem value="2">Y+</SelectItem>
+              <SelectItem value="3">Y-</SelectItem>
+              <SelectItem value="4">Z+</SelectItem>
+              <SelectItem value="5">Z-</SelectItem>
+            </SelectContent>
           </Select>
-          <IconButton
+          <span className="text-xs text-muted-foreground">layer</span>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Decrease layer"
             onClick={() =>
               setLayer(
                 (layer <= 0 ? 0 : layer - 1) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7,
               )
             }
           >
-            <RemoveRounded />
-          </IconButton>
+            <Minus />
+          </Button>
           <ControlledTextField
             type="number"
-            label="layer"
             value={layer}
             setValue={(value) =>
               setLayer(
@@ -468,70 +475,59 @@ function FacesDialog({
               return event.target.value;
             }}
             ref={layerInputRef}
-            sx={{
-              input: {
-                textAlign: "center",
-              },
-              maxWidth: "3.5rem",
-              textAlign: "center",
-            }}
+            className="shrink-0"
+            inputClassName="w-14 text-center"
           />
-          <IconButton
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Increase layer"
             onClick={() =>
               setLayer(
                 (layer >= 7 ? 7 : layer + 1) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7,
               )
             }
           >
-            <AddRounded />
-          </IconButton>
-          <Stack
-            sx={{
-              height: "100%",
-              maxHeight: "3rem",
-              width: "auto",
-              maxWidth: "3rem",
-              aspectRatio: "1/1",
-              position: "relative",
-            }}
+            <Plus />
+          </Button>
+          <div
+            className="relative aspect-square h-12 w-12"
           >
-            <ButtonBase
+            <button
+              type="button"
               onClick={() => {
                 if (displayColorPicker) setBrushColor(0);
                 setDisplayColorPicker(!displayColorPicker);
               }}
-              sx={{
-                aspectRatio: "1/1",
-                height: "100%",
-                borderRadius: "1rem",
+              className="flex aspect-square h-full w-full items-center justify-center rounded-2xl"
+              style={{
                 background:
                   brushColor === 0
                     ? ""
                     : `linear-gradient(135deg, ${colors[brushColor]} 50%, ${webColors[brushColor]} 50%)`,
                 outline:
-                  brushColor === 0 ? `3px solid ${transparentBorderColor}` : "",
+                  brushColor === 0
+                    ? `3px solid ${transparentBorderColor}`
+                    : "",
               }}
             >
-              <ClearRounded
-                sx={{
+              <Eraser
+                className="h-8 w-8"
+                style={{
                   visibility: !displayColorPicker ? "hidden" : undefined,
-                  height: "2rem",
-                  width: "2rem",
+                  color: tinycolor
+                    .mostReadable(
+                      colors[brushColor],
+                      Object.keys(defaultColors),
+                    )
+                    .toHexString(),
                 }}
-                htmlColor={tinycolor
-                  .mostReadable(colors[brushColor], Object.keys(defaultColors))
-                  .toHexString()}
               />
-            </ButtonBase>
-            <Stack
-              sx={{
+            </button>
+            <div
+              className="absolute right-full top-1/2 z-[2] -translate-x-4 -translate-y-1/2"
+              style={{
                 visibility: displayColorPicker ? undefined : "hidden",
-                position: "absolute",
-                width: "auto",
-                top: "50%",
-                right: "100%",
-                transform: "translate(-1rem, -50%)",
-                zIndex: 2,
               }}
             >
               <GithubPicker
@@ -546,24 +542,29 @@ function FacesDialog({
                   default: {
                     card: {
                       width: "275px",
-                      height: "75px",
+                      height: "115px",
                       flexWrap: "wrap-reverse",
                       flexDirection: "column-reverse",
                     },
                   },
                 }}
               />
-            </Stack>
-          </Stack>
-        </Stack>
+            </div>
+          </div>
+        </div>
+        <DialogFooter className="items-center">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Toggle glue brush"
+            onClick={() => setGlueBrush(!glueBrush)}
+          >
+            {glueBrush ? <Focus /> : <Brush />}
+          </Button>
+          <div className="flex-1" />
+          <Button onClick={handleClose}>Close</Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions>
-        <IconButton onClick={() => setGlueBrush(!glueBrush)}>
-          {glueBrush ? <CenterFocusWeakRounded /> : <Brush />}
-        </IconButton>
-        <Stack />
-        <Button onClick={handleClose}>Close</Button>
-      </DialogActions>
     </Dialog>
   );
 }

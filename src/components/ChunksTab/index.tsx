@@ -1,45 +1,83 @@
 import React, { useEffect, useState, useRef } from "react";
 import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  FormControlLabel,
-  Switch,
-  Checkbox,
-  Button,
-  ListItemIcon,
-  IconButton,
-  Popper,
-  Fade,
-} from "@mui/material";
-import { Game, Chunk } from "custom_modules/GameFormat";
-import {
+  Box,
+  Cable,
+  Circle,
+  FileJson,
+  Fingerprint,
+  Grid3x3,
+  LayoutGrid,
   Lock,
   LockOpen,
-  SportsFootball,
-  DataObject,
+  Plus,
   Save,
-  ViewInArRounded,
-  AddRounded,
-  DeleteOutline,
-  SelectAllRounded,
-  CropSquareRounded,
-  Circle,
-  Window,
-  ViewSidebarOutlined,
-  CableSharp,
-  Fingerprint,
-} from "@mui/icons-material";
-import { SelectChangeEvent } from "@mui/material/Select";
+  SquareDashed,
+  Trash2,
+} from "lucide-react";
+import { Game, Chunk } from "custom_modules/GameFormat";
 import Area from "components/Area";
-import ControlledTextField from "components/ControlledTextArea/index.tsx";
-import theme from "theme";
+import ControlledTextField from "components/ControlledTextArea";
 import { nanoid } from "nanoid";
 import OffsetInput from "components/OffsetInput";
 import CommingSoon from "components/CommingSoon";
 import FacesDialog from "components/FacesDialog";
+import { Button } from "components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "components/ui/select";
+import { Switch } from "components/ui/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "components/ui/tooltip";
+
+function ChunkTypeIcon({ type }: { type: Chunk.Type }) {
+  if (type === Chunk.Type.Rigid) return <Box />;
+  if (type === Chunk.Type.Physics) return <Circle />;
+  if (type === Chunk.Type.Script) return <FileJson />;
+  if (type === Chunk.Type.Level) return <Save />;
+  return null;
+}
+
+function ActionButtons({
+  onBlocks,
+  onFaces,
+  onWires,
+  facesDisabled,
+}: {
+  onBlocks: () => void;
+  onFaces: () => void;
+  onWires: () => void;
+  facesDisabled: boolean;
+}) {
+  return (
+    <div className="flex w-full flex-row flex-nowrap gap-2">
+      <Button variant="outline" className="flex-1" onClick={onBlocks}>
+        <LayoutGrid />
+        Blocks
+      </Button>
+      <Button
+        variant="outline"
+        className="flex-1"
+        onClick={onFaces}
+        disabled={facesDisabled}
+      >
+        <Grid3x3 />
+        Faces
+      </Button>
+      <Button variant="outline" className="flex-1" onClick={onWires}>
+        <Cable />
+        Wires
+      </Button>
+    </div>
+  );
+}
 
 function ChunksTab({
   game,
@@ -58,13 +96,10 @@ function ChunksTab({
   const [facesDialog, setFacesDialog] = useState<boolean>(false);
   const [childFacesDialog, setChildFacesDialog] = useState<boolean>(false);
   const [uuidCopied, setUuidCopied] = useState<boolean>(false);
-  const [uuidCopyButton, setUuidCopyButton] = useState<HTMLDivElement | null>(
-    null,
-  );
 
-  const handleChange = (event: SelectChangeEvent) => {
-    if (event.target.value !== "NEW") {
-      setChunk(event.target.value);
+  const handleChange = (value: string) => {
+    if (value !== "NEW") {
+      setChunk(value);
       return;
     }
     setChildChunk("");
@@ -91,9 +126,9 @@ function ChunksTab({
     );
   };
 
-  const handleChangeChild = (event: SelectChangeEvent) => {
-    if (event.target.value !== "NEW") {
-      setChildChunk(event.target.value.toString());
+  const handleChangeChild = (value: string) => {
+    if (value !== "NEW") {
+      setChildChunk(value.toString());
       return;
     }
     if (game.chunks[parseInt(chunk)]) {
@@ -127,22 +162,10 @@ function ChunksTab({
   useEffect(doScroll);
 
   return (
-    <Stack
-      justifyContent="flex-start"
-      flexWrap="nowrap"
-      sx={{
-        overflowY: "scroll",
-        height: "fit-content",
-        maxHeight: "100%",
-        "-ms-overflow-style": "none",
-        "scrollbar-width": "none",
-        ":-webkit-scrollbar": {
-          display: "none",
-        },
-      }}
+    <div
+      className="flex h-full flex-col flex-nowrap gap-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       ref={stackRef}
-      onScroll={(event) => doScroll()}
-      onResize={(event) => doScroll()}
+      onScroll={() => doScroll()}
     >
       <CommingSoon
         open={commingSoon}
@@ -165,112 +188,59 @@ function ChunksTab({
         }
       />
       <Area>
-        <Stack
-          flexDirection="row"
-          flexWrap="nowrap"
-          sx={{
-            textAlign: "left",
-            alignItems: "center",
-            ".MuiInputBase-input": {
-              display: "flex",
-            },
-          }}
-        >
-          <FormControl fullWidth>
-            <InputLabel>Chunk</InputLabel>
-            <Select value={chunk} label="Chunk" onChange={handleChange}>
-              {game.chunks.map((item, index) => (
-                <MenuItem value={index} key={index}>
-                  {item.type === Chunk.Type.Rigid ? (
-                    <ViewInArRounded
-                      sx={{
-                        marginRight: ".5rem",
-                      }}
-                    />
-                  ) : item.type === Chunk.Type.Physics ? (
-                    <SportsFootball
-                      sx={{
-                        marginRight: ".5rem",
-                      }}
-                    />
-                  ) : item.type === Chunk.Type.Script ? (
-                    <DataObject
-                      sx={{
-                        marginRight: ".5rem",
-                      }}
-                    />
-                  ) : item.type === Chunk.Type.Level ? (
-                    <Save
-                      sx={{
-                        marginRight: ".5rem",
-                      }}
-                    />
-                  ) : (
-                    <></>
-                  )}
-                  {item.name}
-                </MenuItem>
-              ))}
-              <MenuItem value="NEW">
-                <AddRounded
-                  sx={{
-                    marginRight: ".5rem",
-                  }}
-                />
-                New Chunk
-              </MenuItem>
+        <div className="flex flex-row flex-nowrap items-center gap-2 text-left">
+          <div className="w-full">
+            <Select value={chunk} onValueChange={handleChange}>
+              <SelectTrigger>
+                <SelectValue placeholder="Chunk" />
+              </SelectTrigger>
+              <SelectContent>
+                {game.chunks.map((item, index) => (
+                  <SelectItem value={String(index)} key={index}>
+                    <span className="flex items-center gap-2">
+                      <ChunkTypeIcon type={item.type} />
+                      {item.name}
+                    </span>
+                  </SelectItem>
+                ))}
+                <SelectItem value="NEW">
+                  <span className="flex items-center gap-2">
+                    <Plus />
+                    New Chunk
+                  </span>
+                </SelectItem>
+              </SelectContent>
             </Select>
-          </FormControl>
-          <IconButton
-            disabled={!game.chunks[parseInt(chunk)]}
-            onClick={(event) => {
-              setUuidCopyButton(event.target as HTMLDivElement);
-              navigator.clipboard.writeText(game.chunks[parseInt(chunk)].uuid);
-              setTimeout(() => setUuidCopied(false), 1000);
-              setUuidCopied(true);
-            }}
-            sx={{
-              flexGrow: 0,
-              aspectRatio: "1/1",
-            }}
-          >
-            <Fingerprint fontSize="large" />
-          </IconButton>
-          <Popper
-            open={uuidCopied}
-            sx={{ position: "absolute" }}
-            anchorEl={uuidCopyButton}
-            transition
-          >
-            {({ TransitionProps }) => (
-              <Fade {...TransitionProps} timeout={350}>
-                <Stack
-                  sx={{
-                    backgroundColor: "#388e3c",
-                    paddingX: ".5rem",
-                    paddingY: "0.2rem",
-                    borderRadius: "3px",
-                    marginTop: ".5rem",
-                    color: "white",
+          </div>
+          <TooltipProvider>
+            <Tooltip open={uuidCopied}>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="aspect-square shrink-0"
+                  disabled={!game.chunks[parseInt(chunk)]}
+                  onClick={() => {
+                    navigator.clipboard.writeText(
+                      game.chunks[parseInt(chunk)].uuid,
+                    );
+                    setTimeout(() => setUuidCopied(false), 1000);
+                    setUuidCopied(true);
                   }}
                 >
-                  Copied!
-                </Stack>
-              </Fade>
-            )}
-          </Popper>
-        </Stack>
+                  <Fingerprint className="h-6 w-6" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Copied!</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </Area>
-      <Area
-        sx={{
-          display: chunk !== "" ? undefined : "none",
-        }}
-      >
-        <Stack flexDirection="row">
+      <Area className={chunk !== "" ? undefined : "hidden"}>
+        <div className="flex flex-row flex-wrap items-end gap-2">
           <Button
-            variant="outlined"
-            startIcon={<DeleteOutline />}
-            color="error"
+            variant="outline"
+            className="w-full"
             onClick={() => {
               if (isNaN(parseInt(chunk))) return;
               delete game.chunks[parseInt(chunk)];
@@ -278,299 +248,226 @@ function ChunksTab({
               setChunk("");
               setGame(game);
             }}
-            sx={{
-              width: "100%",
-            }}
           >
+            <Trash2 />
             Delete Chunk
           </Button>
-          <FormControl
-            fullWidth
-            sx={{
-              flexGrow: 0,
-              width: "fit-content",
-            }}
-          >
-            <InputLabel>Type</InputLabel>
+          <div className="flex shrink-0 flex-col">
+            <span className="mb-1 text-left text-xs text-muted-foreground">
+              Type
+            </span>
             <Select
-              label="Type"
-              IconComponent={() => null}
-              value={(chunk !== "" && game.chunks[parseInt(chunk)].type) || 0}
-              onChange={(event) => {
-                game.chunks[parseInt(chunk)].type = event.target
-                  .value as Chunk.Type;
+              value={String(
+                (chunk !== "" && game.chunks[parseInt(chunk)].type) || 0,
+              )}
+              disabled={chunk === ""}
+              onValueChange={(value) => {
+                game.chunks[parseInt(chunk)].type = parseInt(
+                  value,
+                ) as Chunk.Type;
                 setGame(game);
               }}
-              sx={{
-                height: theme.spacing(7),
-                width: theme.spacing(7),
-                svg: {
-                  height: `calc(${theme.spacing(7)} * 0.65)`,
-                  width: `calc(${theme.spacing(7)} * 0.65)`,
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                },
-              }}
             >
-              <MenuItem value={Chunk.Type.Rigid}>
-                <ViewInArRounded />
-              </MenuItem>
-              <MenuItem value={Chunk.Type.Physics}>
-                <SportsFootball />
-              </MenuItem>
-              <MenuItem value={Chunk.Type.Script}>
-                <DataObject />
-              </MenuItem>
-              <MenuItem value={Chunk.Type.Level}>
-                <Save />
-              </MenuItem>
+              <SelectTrigger className="h-14 w-14 shrink-0 justify-center px-0 [&>svg]:hidden">
+                <span className="flex items-center justify-center [&_svg]:h-6 [&_svg]:w-6">
+                  <ChunkTypeIcon
+                    type={
+                      (chunk !== "" && game.chunks[parseInt(chunk)].type) || 0
+                    }
+                  />
+                </span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={String(Chunk.Type.Rigid)}>
+                  <span className="flex items-center gap-2">
+                    <Box className="h-4 w-4" />
+                    Rigid
+                  </span>
+                </SelectItem>
+                <SelectItem value={String(Chunk.Type.Physics)}>
+                  <span className="flex items-center gap-2">
+                    <Circle className="h-4 w-4" />
+                    Physics
+                  </span>
+                </SelectItem>
+                <SelectItem value={String(Chunk.Type.Script)}>
+                  <span className="flex items-center gap-2">
+                    <FileJson className="h-4 w-4" />
+                    Script
+                  </span>
+                </SelectItem>
+                <SelectItem value={String(Chunk.Type.Level)}>
+                  <span className="flex items-center gap-2">
+                    <Save className="h-4 w-4" />
+                    Level
+                  </span>
+                </SelectItem>
+              </SelectContent>
             </Select>
-          </FormControl>
-          <ControlledTextField
-            sx={{
-              flexShrink: 10,
-            }}
-            label="Name"
-            value={chunk !== "" ? game.chunks[parseInt(chunk)].name : ""}
-            placeholder={
-              chunk !== "" &&
-              game.chunks[parseInt(chunk)].type === Chunk.Type.Level
-                ? `Level ${parseInt(chunk) + 1}`
-                : "New Block"
-            }
-            setValue={(value) => {
-              game.chunks[parseInt(chunk)].name = value as string;
-              setGame(game);
-            }}
-            valueCheck={(event) => {
-              if (
-                new TextEncoder().encode(event.target.value as string).length >
-                (limitSize ? 16 : 255)
-              )
-                return String.fromCharCode(
-                  ...new TextEncoder()
-                    .encode(event.target.value as string)
-                    .slice(0, limitSize ? 16 : 255)
-                );
-              return event.target.value;
-            }}
-          />
-          <Stack
-            sx={{
-              width: "fit-content",
-              flexGrow: 0,
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            <Checkbox
-              checked={chunk !== "" && game.chunks[parseInt(chunk)].locked}
-              icon={<LockOpen />}
-              checkedIcon={<Lock />}
-              onChange={(event) => {
-                game.chunks[parseInt(chunk)].locked = event.target.checked;
-                setGame(game);
-              }}
-              sx={{
-                flexGrow: 0,
-                aspectRatio: "1/1",
-              }}
-            />
-          </Stack>
-          <Stack flexWrap="nowrap" flexDirection="row">
-            <FormControl
-              fullWidth
-              sx={{
-                flexGrow: 1,
-                flexShrink: 1,
-                width: "12rem",
-              }}
-            >
-              <InputLabel>Collider</InputLabel>
-              <Select
-                label="Collider"
-                IconComponent={() => null}
-                value={
-                  (chunk !== "" && game.chunks[parseInt(chunk)].collider) || 0
-                }
-                onChange={(event) => {
-                  game.chunks[parseInt(chunk)].collider = event.target
-                    .value as Chunk.Collider;
-                  setGame(game);
-                }}
-                disabled={
-                  chunk === "" ||
-                  game.chunks[parseInt(chunk)].type === Chunk.Type.Level
-                }
-                sx={{
-                  textAlign: "left",
-                  justifyContent: "center",
-                  width: "100%",
-                  ".MuiListItemIcon-root": {
-                    display: "none",
-                  },
-                }}
-              >
-                <MenuItem value={Chunk.Collider.Passthrough}>
-                  <ListItemIcon>
-                    <SelectAllRounded />
-                  </ListItemIcon>
-                  Passthrough
-                </MenuItem>
-                <MenuItem value={Chunk.Collider.Box}>
-                  <ListItemIcon>
-                    <CropSquareRounded />
-                  </ListItemIcon>
-                  Box
-                </MenuItem>
-                <MenuItem value={Chunk.Collider.Sphere}>
-                  <ListItemIcon>
-                    <Circle />
-                  </ListItemIcon>
-                  Sphear
-                </MenuItem>
-              </Select>
-            </FormControl>
-            <OffsetInput
-              sx={
-                {
-                  // minWidth: "4rem",
-                }
-              }
-              label="Offset"
-              value={
-                chunk !== ""
-                  ? game.chunks[parseInt(chunk)].offset ?? [0, 0, 0]
-                  : [0, 0, 0]
+          </div>
+          <div className="min-w-[10rem] flex-shrink flex-grow">
+            <ControlledTextField
+              label="Name"
+              value={chunk !== "" ? game.chunks[parseInt(chunk)].name ?? "" : ""}
+              placeholder={
+                chunk !== "" &&
+                game.chunks[parseInt(chunk)].type === Chunk.Type.Level
+                  ? `Level ${parseInt(chunk) + 1}`
+                  : "New Block"
               }
               setValue={(value) => {
-                game.chunks[parseInt(chunk)].offset = value;
+                game.chunks[parseInt(chunk)].name = value as string;
                 setGame(game);
               }}
               valueCheck={(event) => {
-                if (Number.isNaN(parseInt(event.target.value as string)))
-                  return 0;
                 if (
-                  parseInt(event.target.value as string) > (limitSize ? 3 : 255)
+                  new TextEncoder().encode(event.target.value as string)
+                    .length > (limitSize ? 16 : 255)
                 )
-                  return limitSize ? 3 : 255;
-                if (parseInt(event.target.value as string) < 0) return 0;
-                return parseInt(event.target.value as string);
+                  return String.fromCharCode(
+                    ...new TextEncoder()
+                      .encode(event.target.value as string)
+                      .slice(0, limitSize ? 16 : 255),
+                  );
+                return event.target.value;
               }}
             />
-          </Stack>
-          <Stack flexDirection="row" flexWrap="nowrap">
+          </div>
+          <div className="flex shrink-0 items-center justify-center">
             <Button
-              variant="outlined"
-              startIcon={<Window />}
-              color="secondary"
-              onClick={() => setCommingSoon(true)}
-              sx={{
-                width: "100%",
+              variant="ghost"
+              size="icon"
+              className="aspect-square"
+              aria-label="Toggle lock"
+              onClick={() => {
+                game.chunks[parseInt(chunk)].locked =
+                  !game.chunks[parseInt(chunk)].locked;
+                setGame(game);
               }}
             >
-              Blocks
+              {chunk !== "" && game.chunks[parseInt(chunk)].locked ? (
+                <Lock />
+              ) : (
+                <LockOpen />
+              )}
             </Button>
-            <Button
-              variant="outlined"
-              startIcon={<ViewSidebarOutlined />}
-              color="secondary"
-              onClick={() => setFacesDialog(true)}
+          </div>
+          <div className="w-48 shrink-0">
+            <span className="mb-1 block text-left text-xs text-muted-foreground">
+              Collider
+            </span>
+            <Select
+              value={String(
+                (chunk !== "" && game.chunks[parseInt(chunk)].collider) || 0,
+              )}
               disabled={
                 chunk === "" ||
                 game.chunks[parseInt(chunk)].type === Chunk.Type.Level
               }
-              sx={{
-                width: "100%",
+              onValueChange={(value) => {
+                game.chunks[parseInt(chunk)].collider = parseInt(
+                  value,
+                ) as Chunk.Collider;
+                setGame(game);
               }}
             >
-              Faces
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<CableSharp />}
-              color="secondary"
-              onClick={() => setCommingSoon(true)}
-              sx={{
-                width: "100%",
-              }}
-            >
-              Wires
-            </Button>
-          </Stack>
-        </Stack>
-      </Area>
-      <Area
-        sx={{
-          display: chunk === "" ? "none" : undefined,
-        }}
-      >
-        <Stack>
-          <FormControlLabel
-            label="Limit input size"
-            control={
-              <Switch
-                checked={limitSize}
-                onChange={(event) => {
-                  setLimitSize(event.target.checked);
-                }}
-              />
+              <SelectTrigger>
+                <SelectValue placeholder="Collider" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={String(Chunk.Collider.Passthrough)}>
+                  <span className="flex items-center gap-2">
+                    <SquareDashed className="h-4 w-4" />
+                    Passthrough
+                  </span>
+                </SelectItem>
+                <SelectItem value={String(Chunk.Collider.Box)}>
+                  <span className="flex items-center gap-2">
+                    <Box className="h-4 w-4" />
+                    Box
+                  </span>
+                </SelectItem>
+                <SelectItem value={String(Chunk.Collider.Sphere)}>
+                  <span className="flex items-center gap-2">
+                    <Circle className="h-4 w-4" />
+                    Sphear
+                  </span>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <OffsetInput
+            label="Offset"
+            value={
+              chunk !== ""
+                ? game.chunks[parseInt(chunk)].offset ?? [0, 0, 0]
+                : [0, 0, 0]
+            }
+            setValue={(value) => {
+              game.chunks[parseInt(chunk)].offset = value;
+              setGame(game);
+            }}
+            valueCheck={(event) => {
+              if (Number.isNaN(parseInt(event.target.value as string)))
+                return 0;
+              if (
+                parseInt(event.target.value as string) > (limitSize ? 3 : 255)
+              )
+                return limitSize ? 3 : 255;
+              if (parseInt(event.target.value as string) < 0) return 0;
+              return parseInt(event.target.value as string);
+            }}
+          />
+          <ActionButtons
+            onBlocks={() => setCommingSoon(true)}
+            onFaces={() => setFacesDialog(true)}
+            onWires={() => setCommingSoon(true)}
+            facesDisabled={
+              chunk === "" ||
+              game.chunks[parseInt(chunk)].type === Chunk.Type.Level
             }
           />
-        </Stack>
+        </div>
       </Area>
-      <Area
-        sx={{
-          display: chunk !== "" ? undefined : "none",
-        }}
-      >
-        <Stack
-          sx={{
-            textAlign: "left",
-            ".MuiInputBase-input": {
-              display: "flex",
-            },
-          }}
-        >
-          <FormControl fullWidth>
-            <InputLabel>Child Chunk</InputLabel>
-            <Select
-              value={childChunk}
-              label="Child Chunk"
-              onChange={handleChangeChild}
-            >
+      <Area className={chunk === "" ? "hidden" : undefined}>
+        <label className="flex items-center gap-2 text-sm">
+          <Switch
+            checked={limitSize}
+            onCheckedChange={(checked) => setLimitSize(checked)}
+          />
+          Limit input size
+        </label>
+      </Area>
+      <Area className={chunk !== "" ? undefined : "hidden"}>
+        <div className="text-left">
+          <Select value={childChunk} onValueChange={handleChangeChild}>
+            <SelectTrigger>
+              <SelectValue placeholder="Child Chunk" />
+            </SelectTrigger>
+            <SelectContent>
               {game.chunks[parseInt(chunk)] &&
                 game.chunks[parseInt(chunk)].children?.map((item, index) => (
-                  <MenuItem value={index} key={index}>
+                  <SelectItem value={String(index)} key={index}>
                     {item.offset
                       ? `Offset: ${item.offset[0]}, ${item.offset[1]}, ${item.offset[2]}`
                       : "Offset: UNKNOWN"}
-                  </MenuItem>
+                  </SelectItem>
                 ))}
-              <MenuItem value="NEW">
-                <AddRounded
-                  sx={{
-                    marginRight: ".5rem",
-                  }}
-                />
-                New Child
-              </MenuItem>
-            </Select>
-          </FormControl>
-        </Stack>
+              <SelectItem value="NEW">
+                <span className="flex items-center gap-2">
+                  <Plus />
+                  New Child
+                </span>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </Area>
-      <Area
-        sx={{
-          display: childChunk !== "" ? undefined : "none",
-        }}
-      >
-        <Stack flexDirection="row">
+      <Area className={childChunk !== "" ? undefined : "hidden"}>
+        <div className="flex flex-row flex-wrap items-center gap-2">
           <Button
-            variant="outlined"
-            startIcon={<DeleteOutline />}
-            color="error"
+            variant="outline"
+            className="w-full"
             onClick={() => {
               if (isNaN(parseInt(chunk))) return;
               const children = game.chunks[parseInt(chunk)].children;
@@ -578,16 +475,11 @@ function ChunksTab({
               setChildChunk("");
               setGame(game);
             }}
-            sx={{
-              width: "100%",
-            }}
           >
+            <Trash2 />
             Delete Child
           </Button>
           <OffsetInput
-            sx={{
-              minWidth: "4rem",
-            }}
             label="Offset"
             value={
               childChunk !== ""
@@ -613,48 +505,18 @@ function ChunksTab({
               return parseInt(event.target.value as string);
             }}
           />
-          <Stack flexDirection="row" flexWrap="nowrap">
-            <Button
-              variant="outlined"
-              startIcon={<Window />}
-              color="secondary"
-              onClick={() => setCommingSoon(true)}
-              sx={{
-                width: "100%",
-              }}
-            >
-              Blocks
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<ViewSidebarOutlined />}
-              color="secondary"
-              onClick={() => setChildFacesDialog(true)}
-              disabled={
-                chunk === "" ||
-                game.chunks[parseInt(chunk)].type === Chunk.Type.Level
-              }
-              sx={{
-                width: "100%",
-              }}
-            >
-              Faces
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<CableSharp />}
-              color="secondary"
-              onClick={() => setCommingSoon(true)}
-              sx={{
-                width: "100%",
-              }}
-            >
-              Wires
-            </Button>
-          </Stack>
-        </Stack>
+          <ActionButtons
+            onBlocks={() => setCommingSoon(true)}
+            onFaces={() => setChildFacesDialog(true)}
+            onWires={() => setCommingSoon(true)}
+            facesDisabled={
+              chunk === "" ||
+              game.chunks[parseInt(chunk)].type === Chunk.Type.Level
+            }
+          />
+        </div>
       </Area>
-    </Stack>
+    </div>
   );
 }
 

@@ -1,16 +1,17 @@
-import { Box, BoxProps } from "@mui/material";
-import theme from "theme";
+import * as React from "react";
 
-// Would have themed the Box component directly in the theme, but that didnt work
-export default function Area(props: BoxProps) {
-  const newProps = {
-    ...props,
-    sx: {
-      backgroundColor: theme.palette.area.main,
-      borderRadius: theme.spacing(2),
-      padding: theme.spacing(2),
-      ...props.sx,
-    },
-  };
-  return <Box {...newProps}></Box>;
+import { cn } from "lib/utils";
+
+// Equivalent of the old MUI `Area` (a themed Box): a rounded surface with the
+// area background colour and default padding.
+export default function Area({
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("rounded-2xl bg-area p-4", className)} {...props}>
+      {children}
+    </div>
+  );
 }

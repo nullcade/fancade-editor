@@ -3,8 +3,15 @@ import zlib from "pako";
 import { unzip } from "unzipit";
 import { storeGame } from "components/InfoTab/db";
 import { Buffer } from "buffer";
-import { Button, ButtonGroup, Dialog, DialogContent, DialogTitle, LinearProgress } from "@mui/material";
-import { Publish, DataObject } from "@mui/icons-material";
+import { Upload, FileJson } from "lucide-react";
+import { Button } from "components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "components/ui/dialog";
+import { LoadingBar } from "components/ui/loading-bar";
 import { GameDecoder, Game, Chunk } from "custom_modules/GameFormat";
 
 function decode(arr: ArrayBuffer) {
@@ -25,19 +32,21 @@ function FileImport({
   const [loading, setLoading] = useState<boolean>(false);
 
   return (
-    <ButtonGroup>
-      <Dialog open={loading}>
-        <DialogTitle>Loading</DialogTitle>
-        <DialogContent>
-          <LinearProgress />
+    <div className="flex w-full gap-2">
+      <Dialog open={loading} onOpenChange={setLoading}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Loading</DialogTitle>
+          </DialogHeader>
+          <LoadingBar />
         </DialogContent>
       </Dialog>
       <Button
-        variant="outlined"
-        startIcon={<Publish />}
+        variant="outline"
+        className="flex-1"
         onClick={() => binInput.current?.click()}
-        sx={{ flexGrow: 1 }}
       >
+        <Upload />
         Import
         <input
           type="file"
@@ -49,7 +58,7 @@ function FileImport({
             if (binInput.current.files[0].name.endsWith(".zip")) {
               const zip = await unzip(binInput.current.files[0]);
               const entries = Object.values(zip.entries).filter(
-                (e) => !e.name.includes(".")
+                (e) => !e.name.includes("."),
               );
               for await (const entry of entries) {
                 try {
@@ -71,8 +80,13 @@ function FileImport({
           accept={".fc,.bin,.zip"}
         />
       </Button>
-      <Button size="small" onClick={() => jsonInput.current?.click()}>
-        <DataObject />
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label="Import JSON"
+        onClick={() => jsonInput.current?.click()}
+      >
+        <FileJson />
         <input
           type="file"
           id="json-input"
@@ -80,7 +94,7 @@ function FileImport({
           onChange={async () => {
             if (jsonInput.current?.files) {
               const game: Game.Data = JSON.parse(
-                await jsonInput.current?.files[0].text()
+                await jsonInput.current?.files[0].text(),
               );
               const chunksMap = new Map<number, Chunk.Data>();
               game.chunks.forEach((chunk, index) => {
@@ -92,7 +106,7 @@ function FileImport({
                 if (chunk.name || !chunk.parent) return;
                 chunksMap.get(chunk.parent)?.children?.push({
                   uuid: chunk.uuid,
-                  offset: chunk.offset,
+                  offset: chunk.offset ?? [0, 0, 0],
                   faces: chunk.faces,
                   blocks: chunk.blocks,
                   values: chunk.values,
@@ -107,7 +121,7 @@ function FileImport({
           accept={".json"}
         />
       </Button>
-    </ButtonGroup>
+    </div>
   );
 }
 

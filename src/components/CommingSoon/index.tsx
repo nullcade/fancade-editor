@@ -1,23 +1,13 @@
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Slide,
-} from "@mui/material";
-import { TransitionProps } from "@mui/material/transitions";
 import React from "react";
 
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & {
-    children: React.ReactElement<any, any>;
-  },
-  ref: React.Ref<unknown>,
-) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+import { Button } from "components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "components/ui/dialog";
 
 function CommingSoon({
   open,
@@ -29,17 +19,19 @@ function CommingSoon({
   return (
     <Dialog
       open={open}
-      TransitionComponent={Transition}
-      keepMounted
-      onClose={handleClose}
+      onOpenChange={(next) => {
+        if (!next) handleClose();
+      }}
     >
-      <DialogTitle>{"Comming Soon!"}</DialogTitle>
       <DialogContent>
-        <DialogContentText>Wait for it...</DialogContentText>
+        <DialogHeader>
+          <DialogTitle>{"Comming Soon!"}</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground">Wait for it...</p>
+        <DialogFooter>
+          <Button onClick={handleClose}>Close</Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose}>Close</Button>
-      </DialogActions>
     </Dialog>
   );
 }
